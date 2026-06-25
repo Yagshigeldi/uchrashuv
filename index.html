@@ -1,0 +1,494 @@
+· HTML
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Свидание?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Comfortaa:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --rose:#ff5a8a;
+    --rose-deep:#e23e74;
+    --plum:#b07cff;
+    --cream:#fff6fb;
+    --ink:#5b2a48;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:'Comfortaa',system-ui,sans-serif;
+    background:
+      radial-gradient(120% 100% at 50% -10%, #ffe0ee 0%, #fcd6ff 45%, #e6d4ff 100%);
+    color:var(--ink);
+    min-height:100dvh;
+    overflow:hidden;
+    position:relative;
+  }
+ 
+  /* плавающие сердечки на фоне */
+  .floaty{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden;}
+  .floaty span{
+    position:absolute;bottom:-40px;font-size:22px;opacity:.35;
+    animation:rise linear infinite;
+  }
+  @keyframes rise{
+    to{transform:translateY(-110vh) rotate(160deg);opacity:0;}
+  }
+ 
+  .stage{
+    position:relative;z-index:2;
+    min-height:100dvh;
+    display:flex;align-items:center;justify-content:center;
+    padding:24px;
+  }
+ 
+  .card{
+    width:min(440px,92vw);
+    background:rgba(255,255,255,.78);
+    backdrop-filter:blur(14px);
+    border:1px solid rgba(255,255,255,.9);
+    border-radius:32px;
+    padding:38px 30px 44px;
+    text-align:center;
+    box-shadow:0 30px 60px -25px rgba(180,60,120,.45);
+  }
+ 
+  .avatar{
+    width:128px;height:128px;border-radius:28px;margin:0 auto 22px;
+    background:linear-gradient(160deg,#fff,#ffe8f3);
+    display:flex;align-items:center;justify-content:center;
+    font-size:74px;line-height:1;
+    box-shadow:inset 0 0 0 4px #fff, 0 14px 30px -12px rgba(200,60,120,.5);
+    animation:bob 3.4s ease-in-out infinite;
+  }
+  @keyframes bob{50%{transform:translateY(-8px) rotate(-2deg);}}
+ 
+  h1{
+    font-family:'Caveat',cursive;
+    font-weight:700;
+    font-size:clamp(34px,8vw,46px);
+    line-height:1.05;
+    color:var(--ink);
+    margin-bottom:6px;
+  }
+  .sub{font-size:13px;opacity:.6;margin-bottom:30px;letter-spacing:.3px;}
+ 
+  .btns{
+    position:relative;
+    display:flex;gap:16px;align-items:center;justify-content:center;
+    min-height:74px;
+    flex-wrap:wrap;
+  }
+ 
+  button{
+    font-family:'Comfortaa',sans-serif;
+    font-weight:700;
+    border:none;cursor:pointer;
+    border-radius:999px;
+    padding:16px 30px;
+    font-size:17px;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+ 
+  .yes{
+    background:linear-gradient(135deg,var(--rose),var(--rose-deep));
+    color:#fff;
+    box-shadow:0 12px 24px -8px rgba(226,62,116,.7);
+    transform-origin:center;
+  }
+  .yes:hover{transform:scale(1.05);}
+  .yes:active{transform:scale(.97);}
+ 
+  .no{
+    background:#efe4ff;
+    color:#7a5ba8;
+    box-shadow:0 8px 18px -10px rgba(120,80,180,.6);
+  }
+ 
+  /* экран успеха */
+  .win{display:none;}
+  .win h1{font-size:clamp(40px,10vw,58px);}
+  .win .avatar{font-size:80px;animation:party .7s ease infinite alternate;}
+  @keyframes party{from{transform:scale(1) rotate(-6deg);}to{transform:scale(1.08) rotate(6deg);}}
+  .win p{font-size:15px;line-height:1.6;opacity:.8;margin-top:14px;}
+ 
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden;display:none;}
+  .confetti span{position:absolute;top:-30px;font-size:26px;animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.9;}}
+ 
+  .credit{position:fixed;bottom:14px;left:0;right:0;text-align:center;
+    font-size:11px;opacity:.45;z-index:2;letter-spacing:.4px;}
+ 
+  /* кнопка Telegram + подсказка на финале */
+  .win .submit.tg{
+    margin-top:22px;
+    background:linear-gradient(135deg,#37bbfe,#007ad9);
+    box-shadow:0 12px 24px -8px rgba(0,122,217,.6);
+  }
+  .win .hint{font-size:12px;opacity:.55;margin-top:12px;}
+ 
+  /* всплывашка */
+  .toast{
+    position:fixed;left:50%;bottom:42px;transform:translate(-50%,20px);
+    background:#3a1530;color:#fff;font-size:14px;font-weight:500;
+    padding:13px 20px;border-radius:14px;z-index:50;
+    opacity:0;pointer-events:none;transition:opacity .25s ease, transform .25s ease;
+    box-shadow:0 14px 30px -10px rgba(0,0,0,.5);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+ 
+  /* экран выбора даты */
+  .date{display:none;}
+  .date .avatar{font-size:60px;}
+  .date h1{font-size:clamp(30px,7vw,40px);margin-bottom:26px;}
+  .field{text-align:left;margin-bottom:18px;}
+  .field label{
+    display:block;font-size:14px;font-weight:700;color:var(--ink);
+    margin-bottom:8px;padding-left:4px;
+  }
+  .field input, .field select{
+    width:100%;
+    font-family:'Comfortaa',sans-serif;font-size:16px;color:var(--ink);
+    padding:15px 16px;
+    border:2px solid #f2dcec;border-radius:16px;
+    background:#fff;outline:none;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .field input:focus, .field select:focus{
+    border-color:var(--rose);
+    box-shadow:0 0 0 4px rgba(255,90,138,.15);
+  }
+  .submit{
+    width:100%;margin-top:8px;
+    background:linear-gradient(135deg,var(--rose),var(--rose-deep));
+    color:#fff;padding:17px;font-size:17px;
+    box-shadow:0 12px 24px -8px rgba(226,62,116,.7);
+  }
+  .submit:hover{transform:translateY(-2px);}
+  .submit:active{transform:translateY(0);}
+  .submit:disabled{
+    background:#f0d7e6;color:#c79bb6;cursor:not-allowed;
+    box-shadow:none;transform:none;
+  }
+ 
+  /* экран выбора еды */
+  .food, .pickup{display:none;}
+  .food .avatar, .pickup .avatar{font-size:54px;}
+  .food h1{font-size:clamp(28px,6.5vw,38px);margin-bottom:2px;}
+  .food .sub{margin-bottom:24px;}
+  .grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  }
+  .tile{
+    background:#fff;border:2px solid #f2dcec;border-radius:18px;
+    padding:16px 8px 13px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:7px;
+    transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  .tile .emoji{font-size:34px;line-height:1;}
+  .tile .name{font-size:13px;font-weight:700;color:var(--ink);}
+  .tile:hover{transform:translateY(-3px);border-color:#f4b9d8;
+    box-shadow:0 10px 20px -12px rgba(226,62,116,.5);}
+  .tile.sel{
+    border-color:var(--rose);background:#fff0f6;
+    box-shadow:0 0 0 4px rgba(255,90,138,.18);
+    transform:translateY(-3px) scale(1.03);
+  }
+  @media (max-width:380px){
+    .grid{gap:9px;}
+    .tile .emoji{font-size:30px;}
+    .tile .name{font-size:12px;}
+  }
+</style>
+</head>
+<body>
+ 
+<div class="floaty" id="floaty"></div>
+<div class="confetti" id="confetti"></div>
+ 
+<div class="stage">
+  <!-- Вопрос -->
+  <div class="card" id="ask">
+    <div class="avatar">🐶</div>
+    <h1>Пойдёшь со мной<br>на свидание? 🌸</h1>
+    <p class="sub">только честно 👀</p>
+    <div class="btns" id="btns">
+      <button class="yes" id="yes">Да 💕</button>
+      <button class="no" id="no">Нет</button>
+    </div>
+  </div>
+ 
+  <!-- Выбор даты -->
+  <div class="card date" id="date">
+    <div class="avatar">📅</div>
+    <h1>Так... когда ты<br>свободна? 🐾</h1>
+    <div class="field">
+      <label for="day">Выбери день 📅</label>
+      <input type="date" id="day">
+    </div>
+    <div class="field">
+      <label for="time">Во сколько? ⏰</label>
+      <select id="time">
+        <option value="" selected disabled>Выбери время...</option>
+        <option>18:00 🌆</option>
+        <option>18:30 🌇</option>
+        <option>19:00 🍝</option>
+        <option>19:30 🍷</option>
+        <option>20:00 🌙</option>
+        <option>20:30 🕯️</option>
+        <option>21:00 ✨</option>
+        <option>21:30 💫</option>
+        <option>22:00 🌟</option>
+      </select>
+    </div>
+    <button class="submit" id="setDate" disabled>назначить свидание! ♥</button>
+  </div>
+ 
+  <!-- Выбор еды -->
+  <div class="card food" id="food">
+    <div class="avatar">🍽️</div>
+    <h1>Что будем есть? ✨</h1>
+    <p
+    class="sub">выбери вайб 😋</p>
+    <div class="grid" id="grid">
+      <div class="tile" data-food="🍕 Пицца"><span class="emoji">🍕</span><span class="name">Пицца</span></div>
+      <div class="tile" data-food="🍣 Суши"><span class="emoji">🍣</span><span class="name">Суши</span></div>
+      <div class="tile" data-food="🍔 Бургеры"><span class="emoji">🍔</span><span class="name">Бургеры</span></div>
+      <div class="tile" data-food="🍝 Паста"><span class="emoji">🍝</span><span class="name">Паста</span></div>
+      <div class="tile" data-food="🌮 Тако"><span class="emoji">🌮</span><span class="name">Тако</span></div>
+      <div class="tile" data-food="🍜 Рамен"><span class="emoji">🍜</span><span class="name">Рамен</span></div>
+    </div>
+  </div>
+ 
+  <!-- Откуда забрать -->
+  <div class="card pickup" id="pickup">
+    <div class="avatar">🚗</div>
+    <h1>Откуда тебя<br>забрать? 🚗💨</h1>
+    <p class="sub">я уже в машине, погнали 😎</p>
+    <div class="field">
+      <label for="addr">Адрес / место</label>
+      <input type="text" id="addr" placeholder="например, у дома / ТРЦ / метро..." autocomplete="off">
+    </div>
+    <button class="submit" id="setAddr" disabled>за тобой! 🚗</button>
+  </div>
+ 
+  <!-- Успех -->
+  <div class="card win" id="win">
+    <div class="avatar">🥰</div>
+    <h1>Урааа! 🎉</h1>
+    <p id="winText">Свидание назначено 💖</p>
+    <button class="submit tg" id="sendTg">Отправить в Telegram 💌</button>
+    <p class="hint">план скопируется — просто вставь и отправь 😎</p>
+  </div>
+</div>
+ 
+<p class="credit">сделано с любовью ♥</p>
+<div class="toast" id="toast">✅ План скопирован — вставь и отправь!</div>
+ 
+<script>
+  // ===== фоновые сердечки =====
+  const floaty = document.getElementById('floaty');
+  const hearts = ['💗','💕','🌸','✨','💞'];
+  for(let i=0;i<18;i++){
+    const s=document.createElement('span');
+    s.textContent=hearts[i%hearts.length];
+    s.style.left=Math.random()*100+'vw';
+    s.style.fontSize=(16+Math.random()*22)+'px';
+    s.style.animationDuration=(7+Math.random()*8)+'s';
+    s.style.animationDelay=(-Math.random()*10)+'s';
+    floaty.appendChild(s);
+  }
+ 
+  // ===== логика кнопок =====
+  const noBtn  = document.getElementById('no');
+  const yesBtn = document.getElementById('yes');
+  const btns   = document.getElementById('btns');
+ 
+  const phrases = [
+    'Нет','Точно нет?','Подумай ещё 🥺','Уверена?','Ну пожааалуйста',
+    'Сердце разобьётся 💔','Последний шанс','Серьёзно?!','Я расстроюсь 😢',
+    'Не уходи 🥹','Ну пожалуйста-пожалуйста','Эй, я всё вижу 👀','Хватит бегать 😅'
+  ];
+  let dodges = 0;
+  let scale  = 1;
+ 
+  // фиксируем кнопку «Нет» в абсолют, чтобы могла прыгать куда угодно
+  function freeNo(){
+    if(noBtn.style.position==='fixed') return;
+    const r = noBtn.getBoundingClientRect();
+    noBtn.style.position='fixed';
+    noBtn.style.left = r.left+'px';
+    noBtn.style.top  = r.top+'px';
+    noBtn.style.margin='0';
+    noBtn.style.zIndex='10';
+  }
+ 
+  function runAway(){
+    freeNo();
+    dodges++;
+ 
+    // меняем подпись
+    noBtn.textContent = phrases[Math.min(dodges, phrases.length-1)];
+ 
+    // «Да» становится всё больше и заманчивее
+    scale = Math.min(scale + 0.16, 2.6);
+    yesBtn.style.transform = 'scale('+scale+')';
+ 
+    // прыжок в случайное безопасное место экрана
+    const bw = noBtn.offsetWidth, bh = noBtn.offsetHeight;
+    const pad = 12;
+    const maxX = window.innerWidth  - bw - pad;
+    const maxY = window.innerHeight - bh - pad;
+    const x = Math.max(pad, Math.random()*maxX);
+    const y = Math.max(pad, Math.random()*maxY);
+    noBtn.style.left = x+'px';
+    noBtn.style.top  = y+'px';
+ 
+    // лёгкий поворотик для драмы
+    noBtn.style.transition='left .2s ease, top .2s ease, transform .2s ease';
+    noBtn.style.transform='rotate('+(Math.random()*30-15)+'deg)';
+  }
+ 
+  // десктоп — убегает от курсора
+  noBtn.addEventListener('mouseover', runAway);
+  // телефон — убегает от пальца ещё до нажатия
+  noBtn.addEventListener('touchstart', function(e){ e.preventDefault(); runAway(); }, {passive:false});
+  // если каким-то чудом нажали — всё равно
+  noBtn.addEventListener('click', function(e){ e.preventDefault(); runAway(); });
+ 
+  // ===== ДА → экран выбора даты =====
+  yesBtn.addEventListener('click', goToDate);
+ 
+  function goToDate(){
+    document.getElementById('ask').style.display='none';
+    document.getElementById('date').style.display='block';
+    noBtn.style.display='none';
+  }
+ 
+  // ===== выбор даты и времени =====
+  const dayInput  = document.getElementById('day');
+  const timeInput = document.getElementById('time');
+  const setBtn    = document.getElementById('setDate');
+ 
+  // нельзя выбрать день в прошлом
+  dayInput.min = new Date().toISOString().split('T')[0];
+ 
+  function checkReady(){
+    setBtn.disabled = !(dayInput.value && timeInput.value);
+  }
+  dayInput.addEventListener('change', checkReady);
+  timeInput.addEventListener('change', checkReady);
+ 
+  // сохраняем выбор даты/времени и переходим к выбору еды
+  let chosenDate = '';
+  let chosenTime = '';
+ 
+  setBtn.addEventListener('click', function(){
+    const months = ['января','февраля','марта','апреля','мая','июня',
+                    'июля','августа','сентября','октября','ноября','декабря'];
+    const d = new Date(dayInput.value + 'T00:00');
+    chosenDate = d.getDate() + ' ' + months[d.getMonth()];
+    chosenTime = timeInput.value;
+ 
+    document.getElementById('date').style.display='none';
+    document.getElementById('food').style.display='block';
+  });
+ 
+  // ===== выбор еды → экран адреса =====
+  let chosenFood = '';
+  document.querySelectorAll('.tile').forEach(function(tile){
+    tile.addEventListener('click', function(){
+      document.querySelectorAll('.tile').forEach(t=>t.classList.remove('sel'));
+      tile.classList.add('sel');
+      chosenFood = tile.dataset.food;
+ 
+      setTimeout(function(){
+        document.getElementById('food').style.display='none';
+        document.getElementById('pickup').style.display='block';
+        document.getElementById('addr').focus();
+      }, 450);
+    });
+  });
+ 
+  // ===== адрес → финал =====
+  const addrInput = document.getElementById('addr');
+  const addrBtn   = document.getElementById('setAddr');
+ 
+  addrInput.addEventListener('input', function(){
+    addrBtn.disabled = addrInput.value.trim().length < 2;
+  });
+ 
+  addrBtn.addEventListener('click', function(){
+    const place = addrInput.value.trim();
+    document.getElementById('winText').innerHTML =
+      'Встречаемся <b>' + chosenDate + '</b> в <b>' + chosenTime + '</b><br>' +
+      'едим <b>' + chosenFood + '</b><br>' +
+      'забираю тебя от: <b>' + escapeHtml(place) + '</b> 🚗<br>' +
+      'Выезжаю — буду вовремя 🚗💨';
+ 
+    // текстовый план для отправки в Telegram
+    planText =
+      '💖 Свидание подтверждено!\n' +
+      '📅 Дата: ' + chosenDate + '\n' +
+      '⏰ Время: ' + chosenTime + '\n' +
+      '🍽️ Еда: ' + chosenFood + '\n' +
+      '🚗 Забрать от: ' + place + '\n\n' +
+      'Я согласна, выезжай 😘';
+ 
+    document.getElementById('pickup').style.display='none';
+    document.getElementById('win').style.display='block';
+    boom();
+  });
+ 
+  // ===== отправка в Telegram =====
+  let planText = '';
+  const TG_USER = 'ibn_sunnatilla';
+ 
+  document.getElementById('sendTg').addEventListener('click', async function(){
+    // копируем план в буфер
+    try{
+      await navigator.clipboard.writeText(planText);
+    }catch(e){
+      // запасной способ для старых браузеров
+      const ta=document.createElement('textarea');
+      ta.value=planText;document.body.appendChild(ta);
+      ta.select();document.execCommand('copy');ta.remove();
+    }
+    showToast();
+    // открываем чат через короткую паузу, чтобы успело скопироваться
+    setTimeout(function(){
+      window.open('https://t.me/' + TG_USER, '_blank');
+    }, 700);
+  });
+ 
+  function showToast(){
+    const t=document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 3000);
+  }
+ 
+  function escapeHtml(s){
+    return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+ 
+  // ===== конфетти =====
+  function boom(){
+    const box = document.getElementById('confetti');
+    box.style.display='block';
+    const emo=['💖','🎉','💕','✨','🌸','💗','🥳','💞'];
+    for(let i=0;i<70;i++){
+      const s=document.createElement('span');
+      s.textContent=emo[Math.floor(Math.random()*emo.length)];
+      s.style.left=Math.random()*100+'vw';
+      s.style.fontSize=(18+Math.random()*26)+'px';
+      s.style.animationDuration=(2.2+Math.random()*2.5)+'s';
+      s.style.animationDelay=(Math.random()*0.6)+'s';
+      box.appendChild(s);
+    }
+  }
+</script>
+</body>
+</html>
